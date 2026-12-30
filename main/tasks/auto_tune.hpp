@@ -18,6 +18,17 @@ class AutoTune {
 
     void step(Board *board, float chipTempC, float vrTempC, float vinV, float powerW, double hashrate1mGhs);
 
+    const char *getStateName() const {
+        switch (m_state) {
+            case State::TESTING: return "TESTING";
+            case State::LOCKED:  return "LOCKED";
+            default:             return "IDLE";
+        }
+    }
+    float getBestJth() const { return m_bestJth < 9000.0f ? m_bestJth : 0.0f; }
+    int getBestFreqMhz() const { return m_bestFreqMhz; }
+    int getBestVoltMv() const { return m_bestVoltMv; }
+
   private:
     static constexpr int kMinFreqMhz = 490;
     static constexpr int kMaxFreqMhz = 650;

@@ -18,6 +18,15 @@
         aria-hidden="true">{{ getPoolVerificationTooltip(1) }}</span>
   <div *ngIf="info$ | async as info; else loading">
     <div *ngIf="!info.system.shutdown; else shutdown">
+      <div class="hashrig-autotune-bar">
+        <span class="hr-tag"><span class="hr-dot"></span>HashRig Auto-Tune · {{ $any(info.system).autoTuneState || 'ACTIVE' }}</span>
+        <span class="hr-meta" *ngIf="$any(info.system).autoTuneBestJth > 0">
+          Ótimo: {{ $any(info.system).autoTuneBestFreq }} MHz / {{ $any(info.system).autoTuneBestVolt }} mV · {{ $any(info.system).autoTuneBestJth | number:'1.2-2' }} J/TH
+        </span>
+        <span class="hr-meta" *ngIf="!($any(info.system).autoTuneBestJth > 0)">
+          Monitorando ASIC, VR e Vin (5V) · ciclo 45s
+        </span>
+      </div>
       <!-- Chart (full width, top) -->
       <div class="row d-flex align-items-stretch">
         <div class="col-12">

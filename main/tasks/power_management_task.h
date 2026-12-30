@@ -97,6 +97,11 @@ class PowerManagementTask {
         return m_fanController;
     }
 
+    const AutoTune& getAutoTune() const
+    {
+        return m_autoTune;
+    }
+
     void lock() {
         xSemaphoreTakeRecursive(m_mutex, portMAX_DELAY);
     }

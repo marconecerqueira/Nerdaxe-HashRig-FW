@@ -300,6 +300,10 @@ esp_err_t GET_system_info(httpd_req_t *req)
     doc["coreVoltage"]        = board->getAsicVoltageMillis();
     doc["defaultCoreVoltage"] = board->getDefaultAsicVoltageMillis();
     doc["coreVoltageActual"]  = (int) (board->getVout() * 1000.0f);
+    doc["autoTuneState"]      = POWER_MANAGEMENT_MODULE.getAutoTune().getStateName();
+    doc["autoTuneBestJth"]    = POWER_MANAGEMENT_MODULE.getAutoTune().getBestJth();
+    doc["autoTuneBestFreq"]   = POWER_MANAGEMENT_MODULE.getAutoTune().getBestFreqMhz();
+    doc["autoTuneBestVolt"]   = POWER_MANAGEMENT_MODULE.getAutoTune().getBestVoltMv();
     doc["fanspeed"]           = POWER_MANAGEMENT_MODULE.getFanPerc();
     doc["manualFanSpeed"]     = Config::getFanSpeed();
     doc["fanrpm"]             = POWER_MANAGEMENT_MODULE.getFanRPM(0);

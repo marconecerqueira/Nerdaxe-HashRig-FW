@@ -46,16 +46,27 @@ jobs:
           0xf10000 build/ota_data_initial.bin \
           -o esp-miner-factory-NerdAxeGamma.bin
 
-      - name: Upload OTA Firmware (esp-miner.bin)
+      - name: Rename OTA Binary
+        run: |
+          sudo cp build/esp-miner.bin esp-miner-NerdAxeGamma.bin
+
+      - name: Upload OTA Firmware (esp-miner-NerdAxeGamma.bin)
         uses: actions/upload-artifact@v4
         with:
-          name: esp-miner-NerdAxeGamma.bin
-          path: build/esp-miner.bin
+          name: esp-miner-NerdAxeGamma
+          path: esp-miner-NerdAxeGamma.bin
+          retention-days: 30
+
+      - name: Upload Web-UI (www.bin)
+        uses: actions/upload-artifact@v4
+        with:
+          name: www
+          path: build/www.bin
           retention-days: 30
 
       - name: Upload Factory Binary (USB-C)
         uses: actions/upload-artifact@v4
         with:
-          name: esp-miner-factory-NerdAxeGamma.bin
+          name: esp-miner-factory-NerdAxeGamma
           path: esp-miner-factory-NerdAxeGamma.bin
           retention-days: 30
