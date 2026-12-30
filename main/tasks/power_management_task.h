@@ -3,6 +3,7 @@
 #include <pthread.h>
 #include "boards/board.h"
 #include "fan_controller.h"
+#include "auto_tune.hpp"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "esp_timer.h"
@@ -34,6 +35,7 @@ class PowerManagementTask {
     float m_current = 0;
     bool m_shutdown = false;
     FanController m_fanController;
+    AutoTune m_autoTune;
     Board* m_board = nullptr;
 
     void checkCoreVoltageChanged();

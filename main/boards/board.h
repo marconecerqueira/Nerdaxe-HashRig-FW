@@ -231,6 +231,21 @@ public:
         return m_asicFrequency;
     }
 
+    void setTuningTarget(int freqMhz, int voltMv)
+    {
+        if (m_absMaxAsicFrequency > 0 && freqMhz > m_absMaxAsicFrequency) {
+            freqMhz = m_absMaxAsicFrequency;
+        }
+        if (m_absMaxAsicVoltageMillis > 0 && voltMv > m_absMaxAsicVoltageMillis) {
+            voltMv = m_absMaxAsicVoltageMillis;
+        }
+        if (m_absMinAsicVoltageMillis > 0 && voltMv < m_absMinAsicVoltageMillis) {
+            voltMv = m_absMinAsicVoltageMillis;
+        }
+        m_asicFrequency = freqMhz;
+        m_asicVoltageMillis = voltMv;
+    }
+
     int getAbsMaxAsicFrequency() {
         return m_absMaxAsicFrequency;
     }

@@ -301,6 +301,10 @@ void PowerManagementTask::task()
         // Run fan controller (reads RPM, drives fans, updates overheat flags)
         m_fanController.update(m_chipTempMax, m_vrTemp);
 
+        // HashRig Auto-Tune (proteção térmica/Vin + otimização J/TH)
+        m_autoTune.step(m_board, m_chipTempMax, m_vrTemp, m_voltage / 1000.0f, m_power,
+                        SYSTEM_MODULE.getCurrentHashrate1m());
+
         // Shutdown if any fan channel reports overheat
         if (m_fanController.isOverheated(0) || m_fanController.isOverheated(1)) {
             uint32_t status = ((uint32_t) m_chipTempMax << 24) | ((uint32_t) m_fanController.getOverheatTemp(0) << 16) |

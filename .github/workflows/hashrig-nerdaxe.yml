@@ -1,0 +1,61 @@
+name: Build HashRig NerdAxeGamma Firmware
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-nerdaxegamma:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Insert Version
+        run: |
+          COMMIT_HASH=$(git rev-parse --short HEAD)
+          VERSION_TAG="v1.1.3-hashrig-${COMMIT_HASH}"
+          echo "${VERSION_TAG}" > version.txt
+          sed -e "s|__COMMIT__|${COMMIT_HASH}|g" -i ./main/http_server/axe-os/src/app/app.module.ts
+          sed -e "s|__VERSION__|${VERSION_TAG}|g" -i ./main/http_server/axe-os/src/app/app.module.ts
+          for l in de en es fr it pl ro da zh-CN; do
+            mv "./main/http_server/axe-os/src/assets/i18n/${l}.json" "./main/http_server/axe-os/src/assets/i18n/${l}.${COMMIT_HASH}.json"
+          done
+
+      - name: Set Target (NERDAXEGAMMA)
+        run: |
+          docker run --rm --user root -e BOARD=NERDAXEGAMMA -v $PWD:/home/builder/project \
+          shufps/esp-idf-builder:5.3.6 idf.py set-target esp32s3
+
+      - name: Compile Binaries
+        run: |
+          docker run --rm --user root -e BOARD=NERDAXEGAMMA -v $PWD:/home/builder/project \
+          shufps/esp-idf-builder:5.3.6 idf.py build
+
+      - name: Merge Factory Binary
+        run: |
+          docker run --rm --user root -v $PWD:/home/builder/project \
+          shufps/esp-idf-builder:5.3.6 esptool.py --chip esp32s3 merge_bin --flash_mode dio --flash_size 16MB --flash_freq 80m \
+          0x0 build/bootloader/bootloader.bin \
+          0x8000 build/partition_table/partition-table.bin \
+          0x10000 build/esp-miner.bin \
+          0x410000 build/www.bin \
+          0xf10000 build/ota_data_initial.bin \
+          -o esp-miner-factory-NerdAxeGamma.bin
+
+      - name: Upload OTA Firmware (esp-miner.bin)
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp-miner-NerdAxeGamma.bin
+          path: build/esp-miner.bin
+          retention-days: 30
+
+      - name: Upload Factory Binary (USB-C)
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp-miner-factory-NerdAxeGamma.bin
+          path: esp-miner-factory-NerdAxeGamma.bin
+          retention-days: 30
